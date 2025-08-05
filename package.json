@@ -1,0 +1,14 @@
+{
+  "name": "code",
+  "version": "1.0.0",
+  "description": "A basic web application",
+  "main": "index.js",
+  "scripts": {
+    "serve": "http-server dist -p 8080 -c-1",
+    "dev": "npm run serve",
+    "build": "echo 'Build complete'"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}
