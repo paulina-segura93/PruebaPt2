@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Casos Tributarios</title>
+    <style>
+        /* CSS INTEGRADO - TODOS LOS ESTILOS */
+        
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Header Styles */
+        .main-header {
+            background-color: #0064A0;
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .system-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-align: left;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            text-align: left;
+        }
+
+        .user-name {
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .user-profile {
+            font-size: 0.9rem;
+            color: #E6E6E6;
+        }
+
+        .logout-btn {
+            background-color: #E6500A;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.3s;
+        }
+
+        .logout-btn:hover {
+            background-color: #CC4700;
+        }
+
+        /* Navigation Styles */
+        .main-navigation {
+            background-color: #737373;
+            padding: 0;
+            text-align: center;
+        }
+
+        .nav-btn {
+            background-color: transparent;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-btn:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-btn.active {
+            background-color: #0064A0;
+            border-bottom-color: #E6500A;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            min-height: calc(100vh - 200px);
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            text-align: left;
+        }
+
+        .page-header h2 {
+            color: #0064A0;
+            font-size: 2rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            text-align: center;
+        }
+
+        .add-btn {
+            background-color: #00B050;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+
+        .add-btn:hover {
+            background-color: #009040;
+        }
+
+        /* Cases Section Styles */
+        .cases-section {
+            margin-bottom: 3rem;
+        }
+
+        .cases-section h3 {
+            color: #0064A0;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            text-align: left;
+            border-bottom: 2px solid #E6500A;
+            padding-bottom: 0.5rem;
+        }
+
+        .table-container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+
+        .cases-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .cases-table th,
+        .cases-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #E0E0E0;
+        }
+
+        .cases-table th {
+            background-color: #0064A0;
+            color: white;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+        }
+
+        .cases-table tr:hover {
+            background-color: #F8F9FA;
+        }
+
+        .case-link {
+            color: #0064A0;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .case-link:hover {
+            color: #E6500A;
+            text-decoration: underline;
+        }
+
+        /* Status and Alert Styles */
+        .status-active, .status-activo {
+            background-color: #00B050;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-pending, .status-pendiente {
+            background-color: #FF6600;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .alert-high {
+            background-color: #E6500A;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .alert-medium {
+            background-color: #FF6600;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .alert-low {
+            background-color: #737373;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        /* Edit Button Styles */
+        .edit-btn {
+            background-color: #0F69B4;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background-color 0.3s;
+        }
+
+        .edit-btn:hover {
+            background-color: #0D5BA0;
+        }
+
+        /* Back Button */
+        .back-btn {
+            background-color: #737373;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-bottom: 2rem;
+            transition: background-color 0.3s;
+        }
+
+        .back-btn:hover {
+            background-color: #606060;
+        }
+
+        /* Case Detail Header */
+        .case-detail-header {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .case-header-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .header-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .header-field {
+            text-align: left;
+        }
+
+        .header-field label {
+            font-weight: bold;
+            color: #0064A0;
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .header-field span {
+            color: #333;
+            font-size: 1rem;
+        }
+
+        .tta-link {
+            color: #0064A0;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .tta-link:hover {
+            color: #E6500A;
+            text-decoration: underline;
+        }
+
+        /* Tab Styles */
+        .case-detail-tabs {
+            display: flex;
+            background-color: white;
+            border-radius: 8px 8px 0 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+            text-align: center;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background-color: #F5F5F5;
+            color: #737373;
+            border: none;
+            padding: 1rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            background-color: #E8E8E8;
+            color: #0064A0;
+        }
+
+        .tab-btn.active {
+            background-color: #0064A0;
+            color: white;
+            border-bottom-color: #E6500A;
+        }
+
+        .tab-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            min-height: 400px;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        .tab-pane h4 {
+            color: #0064A0;
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            text-align: left;
+            border-bottom: 2px solid #E6500A;
+            padding-bottom: 0.5rem;
+        }
+
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        .form-field label {
+            font-weight: bold;
+            color: #0064A0;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-field input,
+        .form-field textarea {
+            padding: 0.75rem;
+            border: 1px solid #DDD;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-family: Arial, sans-serif;
+            background-color: #F9F9F9;
+        }
+
+        .form-field textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* Milestones Timeline */
+        .milestones-timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .milestones-timeline::before {
+            content: '';
+            position: absolute;
+            left: 1rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: #0064A0;
+        }
+
+        .milestone {
+            position: relative;
+            margin-bottom: 2rem;
+            padding-left: 2rem;
+            text-align: left;
+        }
+
+        .milestone::before {
+            content: '';
+            position: absolute;
+            left: -0.5rem;
+            top: 0.5rem;
+            width: 1rem;
+            height: 1rem;
+            background-color: #E6500A;
+            border-radius: 50%;
+        }
+
+        .milestone-date {
+            font-weight: bold;
+            color: #0064A0;
+            margin-bottom: 0.25rem;
+        }
+
+        .milestone-description {
+            color: #333;
+            font-size: 1rem;
+        }
+
+        /* Footer */
+        .main-footer {
+            background-color: #00639f;
+            color: white;
+            text-align: center;
+            padding: 1.5rem 0;
+            margin-top: 2rem;
+        }
+
+        .main-footer p {
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+
+            .page-header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .action-buttons {
+                justify-content: center;
+            }
+
+            .header-row {
+                grid-template-columns: 1fr;
+            }
+
+            .case-detail-tabs {
+                flex-direction: column;
+            }
+
+            .tab-btn {
+                text-align: center;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .table-container {
+                font-size: 0.8rem;
+            }
+
+            .cases-table th,
+            .cases-table td {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="main-header">
+        <div class="header-container">
+            <h1 class="system-title">Sistema de Gestión de Casos Tributarios</h1>
+            <div class="user-info">
+                <span class="user-name" id="userName">Juan Pérez</span>
+                <span class="user-profile" id="userProfile">Abogado Senior</span>
+                <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
+            </div>
+        </div>
+    </header>
+
+    <nav class="main-navigation">
+        <button class="nav-btn active" onclick="showPage('home')">Inicio</button>
+        <button class="nav-btn" onclick="showPage('reports')">Reportes</button>
+        <button class="nav-btn" onclick="showPage('settings')">Configuración</button>
+    </nav>
+
+    <main class="main-content">
+        <!-- Home Page -->
+        <div id="homePage" class="page active">
+            <div class="page-header">
+                <h2>Casos Tributarios</h2>
+                <div class="action-buttons">
+                    <button class="add-btn" onclick="showAddCaseModal('criminal')">Agregar Caso Penal</button>
+                    <button class="add-btn" onclick="showAddCaseModal('civil')">Agregar Caso Civil</button>
+                </div>
+            </div>
+
+            <!-- Criminal Cases Table -->
+            <section class="cases-section">
+                <h3>Casos Penales</h3>
+                <div class="table-container">
+                    <table class="cases-table" id="criminalCasesTable">
+                        <thead>
+                            <tr>
+                                <th>Número Único</th>
+                                <th>Tribunal</th>
+                                <th>RUC</th>
+                                <th>RIT</th>
+                                <th>Nombre del Caso</th>
+                                <th>Instancia</th>
+                                <th>Fecha de Presentación</th>
+                                <th>Estado</th>
+                                <th>Alerta</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>CP-2024-001</td>
+                                <td>1° Juzgado de Garantía</td>
+                                <td>76.123.456-7</td>
+                                <td>RIT-123-2024</td>
+                                <td><a href="#" onclick="showCaseDetail('CP-2024-001')" class="case-link">Fraude Tributario S.A.</a></td>
+                                <td>Primera Instancia</td>
+                                <td>15/01/2024</td>
+                                <td><span class="status-active">Activo</span></td>
+                                <td><span class="alert-medium">Audiencia pendiente</span></td>
+                                <td><button class="edit-btn" onclick="editCase('CP-2024-001')">Editar</button></td>
+                            </tr>
+                            <tr>
+                                <td>CP-2024-002</td>
+                                <td>2° Juzgado de Garantía</td>
+                                <td>76.987.654-3</td>
+                                <td>RIT-456-2024</td>
+                                <td><a href="#" onclick="showCaseDetail('CP-2024-002')" class="case-link">Evasión Impuestos Ltda.</a></td>
+                                <td>Primera Instancia</td>
+                                <td>03/02/2024</td>
+                                <td><span class="status-pending">Pendiente</span></td>
+                                <td><span class="alert-high">Vencimiento próximo</span></td>
+                                <td><button class="edit-btn" onclick="editCase('CP-2024-002')">Editar</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Civil Cases Table -->
+            <section class="cases-section">
+                <h3>Casos Civiles</h3>
+                <div class="table-container">
+                    <table class="cases-table" id="civilCasesTable">
+                        <thead>
+                            <tr>
+                                <th>Número Único</th>
+                                <th>Tribunal</th>
+                                <th>RUC</th>
+                                <th>RIT</th>
+                                <th>Carátula</th>
+                                <th>Procedimiento</th>
+                                <th>Instancia</th>
+                                <th>Alerta</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>CC-2024-001</td>
+                                <td>1° Juzgado Civil</td>
+                                <td>76.555.333-1</td>
+                                <td>C-789-2024</td>
+                                <td><a href="#" onclick="showCaseDetail('CC-2024-001')" class="case-link">Cobranza Administrativa vs. Constructora ABC</a></td>
+                                <td>Ejecutivo</td>
+                                <td>Primera Instancia</td>
+                                <td><span class="alert-low">Sin alertas</span></td>
+                                <td><button class="edit-btn" onclick="editCase('CC-2024-001')">Editar</button></td>
+                            </tr>
+                            <tr>
+                                <td>CC-2024-002</td>
+                                <td>2° Juzgado Civil</td>
+                                <td>76.111.222-8</td>
+                                <td>C-012-2024</td>
+                                <td><a href="#" onclick="showCaseDetail('CC-2024-002')" class="case-link">Recurso de Reposición vs. Comercial XYZ</a></td>
+                                <td>Ordinario</td>
+                                <td>Segunda Instancia</td>
+                                <td><span class="alert-medium">Resolución pendiente</span></td>
+                                <td><button class="edit-btn" onclick="editCase('CC-2024-002')">Editar</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- Case Detail Page -->
+        <div id="caseDetailPage" class="page">
+            <div style="display: flex; flex-direction: column; position: relative; min-height: 0px; width: 50%; padding: 20px;">
+                <section style="display: flex; flex-direction: column; position: relative; min-height: 0px; width: 100%; padding: 20px; align-self: stretch; flex-grow: 1; max-width: 1200px; margin-left: auto; margin-right: auto;">
+                    <div style="color: rgb(0, 100, 160); font-weight: 900; pointer-events: auto; align-self: stretch; width: 100%; font-size: 50px; padding-bottom: 4px;">
+                        <h1>Causa</h1>
+                    </div>
+                </section>
+            </div>
+            <div class="case-detail-header">
+                <div class="case-header-info">
+                    <div class="header-row">
+                        <div class="header-field">
+                            <label>Rol/RIT:</label>
+                            <span id="detailRolRit">RIT-123-2024</span>
+                        </div>
+                        <div class="header-field">
+                            <label>Carátula:</label>
+                            <span id="detailCaratula">Fraude Tributario S.A.</span>
+                        </div>
+                        <div class="header-field">
+                            <label>Fecha Presentación:</label>
+                            <span id="detailFechaPresentacion">15/01/2024</span>
+                        </div>
+                        <div class="header-field">
+                            <label>RUC:</label>
+                            <span id="detailRuc"><p>23-9-0001052-7</p></span>
+                        </div>
+                    </div>
+                    <div class="header-row">
+                        <div class="header-field">
+                            <label>Procedimiento:</label>
+                            <span id="detailProcedimiento">Penal Tributario</span>
+                        </div>
+                        <div class="header-field">
+                            <label>Fecha Traslado:</label>
+                            <span id="detailFechaTraslado">20/01/2024</span>
+                        </div>
+                        <div class="header-field">
+                            <label>Tribunal:</label>
+                            <span id="detailTribunal">1° Juzgado de Garantía</span>
+                        </div>
+                        <div class="header-field">
+                            <label>Materia(s):</label>
+                            <span id="detailMaterias">Fraude al Fisco</span>
+                        </div>
+                    </div>
+                    <div class="header-row">
+                        <div class="header-field">
+                            <label>Abogado:</label>
+                            <span id="detailAbogado">María González</span>
+                        </div>
+                        <div class="header-field">
+                            <label>Daño Tributario/Monto Demandado:</label>
+                            <span id="detailMonto">$15.000.000</span>
+                        </div>
+                        <div class="header-field">
+                            <label>Estado:</label>
+                            <span id="detailEstado">Activo</span>
+                        </div>
+                        <div class="header-field">
+                            <label>Orden Dictada:</label>
+                            <span id="detailOrden">Citación a declarar</span>
+                        </div>
+                    </div>
+                    <div class="header-row">
+                        <div class="header-field">
+                            <a href="#" class="tta-link">Ver Resolución TTA</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="case-detail-tabs">
+                <button class="tab-btn active" onclick="showTab('case')"><p>Acto Reclamado</p></button>
+                <button class="tab-btn" onclick="showTab('taxpayer')">Contribuyente</button>
+                <button class="tab-btn" onclick="showTab('milestones')">Hitos</button>
+                <button class="tab-btn" onclick="showTab('first-instance')">Primera Instancia</button>
+                <button class="tab-btn" onclick="showTab('second-instance')">Segunda Instancia</button>
+                <button class="tab-btn" onclick="showTab('supreme-court')">Corte Suprema</button>
+            </div>
+
+            <div class="tab-content">
+                <div id="caseTab" class="tab-pane active">
+                    <div>
+                        <div style="gap: 20px; display: flex;">
+                            <div style="display: flex; flex-direction: column; line-height: normal; width: 100%; margin-left: 0px;">
+                                <div style="color: rgb(0, 100, 160); font-weight: 400; pointer-events: auto; width: 100%; padding: 20px 0 0 20px;">
+                                    Ver Acto Reclamado
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="taxpayerTab" class="tab-pane">
+                    <h4>Información del Contribuyente</h4>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label>Razón Social:</label>
+                            <input type="text" value="Fraude Tributario S.A." readonly>
+                        </div>
+                        <div class="form-field">
+                            <label>RUT:</label>
+                            <input type="text" value="76.123.456-7" readonly>
+                        </div>
+                        <div class="form-field">
+                            <label>Dirección:</label>
+                            <input type="text" value="Av. Principal 123, Santiago" readonly>
+                        </div>
+                        <div class="form-field">
+                            <label>Teléfono:</label>
+                            <input type="text" value="+56 2 2345 6789" readonly>
+                        </div>
+                        <div class="form-field">
+                            <label>Email:</label>
+                            <input type="email" value="contacto@fraudetributario.cl" readonly>
+                        </div>
+                        <div class="form-field">
+                            <label>Representante Legal:</label>
+                            <input type="text" value="Carlos Rodríguez" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="milestonesTab" class="tab-pane">
+                    <h4>Hitos del Caso</h4>
+                    <div class="milestones-timeline">
+                        <div class="milestone">
+                            <div class="milestone-date">15/01/2024</div>
+                            <div class="milestone-description">Presentación de denuncia</div>
+                        </div>
+                        <div class="milestone">
+                            <div class="milestone-date">20/01/2024</div>
+                            <div class="milestone-description">Traslado a tribunal</div>
+                        </div>
+                        <div class="milestone">
+                            <div class="milestone-date">25/01/2024</div>
+                            <div class="milestone-description">Citación del demandado</div>
+                        </div>
+                        <div class="milestone">
+                            <div class="milestone-date">02/02/2024</div>
+                            <div class="milestone-description">Audiencia preparatoria</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="firstInstanceTab" class="tab-pane">
+                    <h4>Primera Instancia</h4>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label>Tribunal:</label>
+                            <input type="text" value="1° Juzgado de Garantía de Santiago" readonly>
+                        </div>
+                        <div class="form-field">
+                            <label>Juez:</label>
+                            <input type="text" value="Jorge Martínez" readonly>
+                        </div>
+                        <div class="form-field">
+                            <label>Estado:</label>
+                            <input type="text" value="En tramitación" readonly>
+                        </div>
+                        <div class="form-field">
+                            <label>Próxima Audiencia:</label>
+                            <input type="date" value="2024-02-15" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="secondInstanceTab" class="tab-pane">
+                    <h4>Segunda Instancia</h4>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label>Tribunal:</label>
+                            <input type="text" value="No aplicable" readonly>
+                        </div>
+                        <div class="form-field">
+                            <label>Estado:</label>
+                            <input type="text" value="No iniciada" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="supremeCourtTab" class="tab-pane">
+                    <h4>Corte Suprema</h4>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label>Estado:</label>
+                            <input type="text" value="No aplicable" readonly>
+                        </div>
+                        <div class="form-field">
+                            <label>N��mero de Rol:</label>
+                            <input type="text" value="No asignado" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; position: relative; min-height: 100px; padding: 20px;">
+                <section style="display: flex; flex-direction: column; position: relative; min-height: 100px; padding: 20px; width: 100%; align-self: stretch; flex-grow: 1; max-width: 1200px; margin-left: auto; margin-right: auto;">
+                    <button class="back-btn" onclick="showPage('home')" style="margin: 0 auto 32px 0;">← Volver</button>
+                </section>
+            </div>
+        </div>
+
+        <!-- Reports Page -->
+        <div id="reportsPage" class="page">
+            <h2>Reportes</h2>
+            <p>Sección de reportes en desarrollo...</p>
+        </div>
+
+        <!-- Settings Page -->
+        <div id="settingsPage" class="page">
+            <h2>Configuración</h2>
+            <p>Sección de configuración en desarrollo...</p>
+        </div>
+    </main>
+
+    <footer class="main-footer">
+        <p>Servicio de Impuestos Internos</p>
+    </footer>
+
+    <script>
+        // JavaScript integrado - Todas las funcionalidades
+
+        let currentUser = {
+            name: 'Juan Pérez',
+            profile: 'Abogado Senior',
+            id: 'user001'
+        };
+
+        let currentPage = 'home';
+        let currentTab = 'case';
+
+        // Page Navigation Functions
+        function showPage(pageId) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+
+            const selectedPage = document.getElementById(pageId + 'Page');
+            if (selectedPage) {
+                selectedPage.classList.add('active');
+                currentPage = pageId;
+            }
+
+            const navButtons = document.querySelectorAll('.nav-btn');
+            navButtons.forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            const activeNavBtn = document.querySelector(`.nav-btn[onclick="showPage('${pageId}')"]`);
+            if (activeNavBtn) {
+                activeNavBtn.classList.add('active');
+            }
+
+            if (pageId === 'caseDetail') {
+                showTab('case');
+            }
+        }
+
+        // Tab Navigation Functions
+        function showTab(tabId) {
+            const tabPanes = document.querySelectorAll('.tab-pane');
+            tabPanes.forEach(pane => {
+                pane.classList.remove('active');
+            });
+
+            const selectedPane = document.getElementById(tabId + 'Tab');
+            if (selectedPane) {
+                selectedPane.classList.add('active');
+                currentTab = tabId;
+            }
+
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            tabButtons.forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            const activeTabBtn = document.querySelector(`.tab-btn[onclick="showTab('${tabId}')"]`);
+            if (activeTabBtn) {
+                activeTabBtn.classList.add('active');
+            }
+        }
+
+        // Case Detail Functions
+        function showCaseDetail(caseId) {
+            showPage('caseDetail');
+        }
+
+        // Modal Functions
+        function showAddCaseModal(caseType) {
+            alert(`Funcionalidad para agregar caso ${caseType} en desarrollo`);
+        }
+
+        // Edit Case Function
+        function editCase(caseId) {
+            alert(`Funcionalidad de edición para caso ${caseId} en desarrollo`);
+        }
+
+        // User Management Functions
+        function logout() {
+            if (confirm('¿Está seguro que desea cerrar sesión?')) {
+                alert('Cerrando sesión...');
+                location.reload();
+            }
+        }
+
+        // Initialize Application
+        function initializeApp() {
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userProfile').textContent = currentUser.profile;
+            showPage('home');
+            console.log('Sistema de Gestión de Casos Tributarios inicializado correctamente');
+        }
+
+        // Run initialization when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initializeApp);
+
+        // Export functions for global access
+        window.showPage = showPage;
+        window.showTab = showTab;
+        window.showCaseDetail = showCaseDetail;
+        window.showAddCaseModal = showAddCaseModal;
+        window.editCase = editCase;
+        window.logout = logout;
+    </script>
+</body>
+</html>
